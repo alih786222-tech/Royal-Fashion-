@@ -30,13 +30,75 @@ s{opacity:.6}
 </head>
 <body>
 <header><div class="row"><b id="brand"></b><span><select id="lang"><option value="ur">اردو</option><option value="en">English</option><option value="both">Eng + اردو</option></select> <select id="theme"></select></span></div><nav id="nav"></nav></header>
+<div id="demo" hidden style="background:#ffe8a3;color:#000;padding:4px 12px;text-align:center">ڈیمو موڈ: آرڈر اور پیغام دکان تک نہیں پہنچتے۔ لاگ ان کے لیے کوئی بھی ای میل اور پاسورڈ لکھیں۔</div>
 <main id="app"></main><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=s=>document.querySelector(s),app=$('#app');
+// ---------- ڈیمو موڈ: سپر بیس جڑنے تک ڈیٹا صرف اسی براؤزر میں رہتا ہے ----------
+function demoDB(){
+ const KEY='store-demo',now=()=>new Date().toISOString(),uid=()=>crypto.randomUUID();
+ const row=o=>({id:uid(),created_at:now(),updated_at:now(),...o});
+ const pair=(list,extra)=>list.split(',').map((x,i)=>{const[name_en,name_ur]=x.split(':');return row({id:extra+i,name_en,name_ur,sort_order:i+1,is_active:true})});
+ const names='orders order_items order_tracking payments stitching_orders customer_measurements credit_accounts credit_entries receipts discount_codes gallery messages'.split(' ');
+ const seed=()=>{const d=Object.fromEntries(names.map(n=>[n,[]]));
+  d.categories=pair('Clothes:کپڑے,Cosmetics:کاسمیٹکس,Jewellery:جیولری,Undergarments:انڈر گارمنٹس,Hosiery:ہوزری,Tap Buttons:نل کے بٹن,Lace:لیس,Buckram:بکرم','c');
+  d.products=[['Lawn Suit','لان سوٹ',0,2500],['Lipstick','لپ اسٹک',1,450],['Earrings','بالیاں',2,600],['Socks','جرابیں',4,150],['Lace Roll','لیس رول',6,300],['Buckram (metre)','بکرم (میٹر)',7,120]].map(([name_en,name_ur,c,price],i)=>row({name_en,name_ur,category_id:'c'+c,price,stock:20,is_active:true,is_featured:i<2}));
+  d.measurement_fields=pair('Length:لمبائی,Chest:چھاتی,Waist:کمر,Hip:ہپ,Shoulder:کندھا,Sleeve:آستین,Neck:گلا,Trouser Length:شلوار کی لمبائی,Bottom:پائنچہ','f');
+  d.payment_methods=pair('Cash on Delivery:کیش آن ڈیلیوری,JazzCash:جیز کیش,Easypaisa:ایزی پیسہ,Bank Transfer:بینک ٹرانسفر','m').map((m,i)=>({...m,code:i?'m'+i:'cod'}));
+  d.delivery_charges=[row({city:'Other',city_ur:'دیگر شہر',charges:250,is_active:true})];
+  d.themes=[['Classic Maroon','#7b1e3a','#fbf7f4'],['Emerald','#0f6b50','#f3f8f6'],['Royal Blue','#1e40af','#f5f7fc'],['Rose','#be3a6b','#fff5f8'],['Purple','#6d28d9','#f8f5ff'],['Sand','#8a5a2b','#faf5ec'],['Night','#0369a1','#0f172a']].map(([name,primary,background])=>row({name,is_active:true,colors:{primary,background,secondary:'#c9a227',surface:name=='Night'?'#1e293b':'#ffffff',text:name=='Night'?'#f1f5f9':'#201a1c'}}));
+  d.site_settings=Object.entries({shop_name_en:'My Store',shop_name_ur:'میرا اسٹور',logo_url:'',phone:'',whatsapp:'',facebook:'',email:'',address_en:'',address_ur:'',map_link:'',default_theme:'Classic Maroon',default_language:'ur',msg_order:'السلام علیکم {name}، آپ کا آرڈر {order_number} {status} ہے۔ کل رقم: {total}',msg_stitching:'السلام علیکم {name}، آپ کے کپڑے {stitch_number} تیار ہیں۔',msg_credit:'السلام علیکم {name}، آپ کی باقی رقم {balance} ہے۔ آخری تاریخ: {due_date}'}).map(([key,value])=>row({key,value,is_public:true}));
+  d.receipt_settings=[row({shop_name:'میرا اسٹور',thank_you:'خریداری کا شکریہ!',terms:'تبدیلی رسید کے ساتھ 7 دن کے اندر',paper_width_mm:80,elements:{}})];
+  d.profiles=[row({user_id:'demo',full_name:'ایڈمن',role:'admin',is_active:true})];
+  return d};
+ let d,files={},on=false;
+ try{d=JSON.parse(localStorage.getItem(KEY));on=!!localStorage.getItem(KEY+'-login')}catch{}
+ d=d||seed();
+ const fix=()=>{
+  d.receipts.forEach(r=>r.balance=r.total-r.paid);
+  d.credit_entries=d.credit_entries.filter(e=>!e.payment_id||d.payments.some(p=>p.id==e.payment_id&&p.is_verified));
+  d.payments.filter(p=>p.is_verified&&p.credit_account_id).forEach(p=>{if(!d.credit_entries.some(e=>e.payment_id==p.id))d.credit_entries.push(row({account_id:p.credit_account_id,entry_type:'payment',amount:p.amount,payment_id:p.id}))});
+  d.credit_accounts.forEach(a=>{const s=k=>d.credit_entries.filter(e=>e.account_id==a.id&&e.entry_type==k).reduce((x,e)=>x+ +e.amount,0);a.total_billed=s('debit');a.total_paid=s('payment');a.balance=a.total_billed-a.total_paid});
+  d.orders.forEach(o=>{const s=d.payments.filter(p=>p.order_id==o.id&&p.is_verified).reduce((x,p)=>x+ +p.amount,0);o.payment_status=!s?'unpaid':s>=o.total?'paid':'partial'});
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
+ const run=fn=>new Promise(res=>{try{const data=fn();fix();res({data:data===undefined?null:JSON.parse(JSON.stringify(data)),error:null})}catch(e){res({data:null,error:{message:e.message}})}});
+ const track=o=>d.order_tracking.push(row({order_id:o.id,status:o.status,note:o.status_note,changed_at:now()}));
+ const stock=(o,sign)=>d.order_items.filter(i=>i.order_id==o.id).forEach(i=>{const p=d.products.find(p=>p.id==i.product_id);if(p)p.stock=+p.stock+sign*i.quantity});
+ const from=n=>{let op='select',val,cols='*',one=false;const w=[];
+  const api={select(c){cols=c||'*';return api},insert(v){op='insert';val=v;return api},update(v){op='update';val=v;return api},delete(){op='delete';return api},eq(k,v){w.push([k,v]);return api},order(){return api},limit(){return api},single(){one=true;return api},maybeSingle(){one=true;return api},
+  then(a,b){return run(()=>{let r=d[n].filter(x=>w.every(([k,v])=>x[k]==v));
+   if(op=='insert'){const x=row(val),no=d[n].length+1001;if(n=='orders'){x.order_number='ORD-'+no;x.status=x.status||'new';track(x)}if(n=='stitching_orders')x.stitch_number='ST-'+no;if(n=='receipts')x.receipt_number='RCP-'+no;d[n].push(x);r=[x]}
+   if(op=='update')r.forEach(x=>{const old=x.status;Object.assign(x,val,{updated_at:now()});if(n=='orders'&&x.status!=old){track(x);if(x.status=='cancelled')stock(x,1);else if(old=='cancelled')stock(x,-1)}});
+   if(op=='delete')d[n]=d[n].filter(x=>!r.includes(x));
+   r=r.map(x=>{const y={...x};for(const[t,k]of[['order_items','order_id'],['payments','order_id'],['credit_entries','account_id']])if(cols.includes(t+'('))y[t]=d[t].filter(c=>c[k]==x.id);if(cols.includes('profiles('))y.profiles=d.profiles.find(p=>p.id==x.customer_id);return y});
+   return one?r[0]||null:r}).then(a,b)}};
+  return api};
+ const me=()=>on?d.profiles.find(p=>p.user_id=='demo'):null;
+ const discount=(code,sub)=>{const c=d.discount_codes.find(c=>c.code?.toUpperCase()==String(code).trim().toUpperCase()&&c.is_active&&(!c.expires_at||c.expires_at>=now().slice(0,10))&&(!c.max_uses||(c.used_count||0)<c.max_uses));return c?Math.min(sub,c.discount_type=='percent'?Math.round(sub*c.value/100):+c.value):0};
+ const F={
+  is_admin:()=>on,check_discount:a=>discount(a.p_code,a.p_subtotal),
+  place_order(a){const lines=a.p_items.map(i=>{const p=d.products.find(p=>p.id==i.product_id&&p.is_active);if(!p||p.stock<i.quantity)throw Error('اسٹاک کم ہے');return[p,i.quantity]});
+   const sub=lines.reduce((s,[p,q])=>s+p.price*q,0),disc=a.p_discount_code?discount(a.p_discount_code,sub):0;if(a.p_discount_code&&!disc)throw Error('ڈسکاؤنٹ کوڈ درست نہیں');
+   const del=+(d.delivery_charges.find(c=>c.city==a.p_city)?.charges||0),o=row({order_number:'ORD-'+(d.orders.length+1001),customer_id:me()?.id,customer_name:a.p_name,phone:a.p_phone,address:a.p_address,city:a.p_city,payment_method_id:a.p_payment_method,status:'new',subtotal:sub,discount:disc,delivery_charges:del,total:sub-disc+del});
+   d.orders.push(o);track(o);lines.forEach(([p,q])=>{p.stock-=q;d.order_items.push(row({order_id:o.id,product_id:p.id,item_name_en:p.name_en,item_name_ur:p.name_ur,category_name:d.categories.find(c=>c.id==p.category_id)?.name_en,quantity:q,unit_price:+p.price,line_total:p.price*q}))});
+   if(disc){const c=d.discount_codes.find(c=>c.code.toUpperCase()==a.p_discount_code.trim().toUpperCase());c.used_count=(c.used_count||0)+1}
+   if(a.p_receipt_path)d.payments.push(row({order_id:o.id,customer_id:o.customer_id,method_id:a.p_payment_method,amount:o.total,receipt_path:a.p_receipt_path,is_verified:false}));
+   return o},
+  place_stitching_order(a){const m=row({customer_id:me()?.id,customer_name:a.p_name,phone:a.p_phone,title:'ناپ',measurement_values:a.p_values});d.customer_measurements.push(m);const s=row({stitch_number:'ST-'+(d.stitching_orders.length+1001),customer_id:m.customer_id,customer_name:a.p_name,phone:a.p_phone,fabric_type:a.p_fabric,quantity:a.p_quantity,price:0,measurement_id:m.id,status:'measured',notes:a.p_notes});d.stitching_orders.push(s);return s.stitch_number},
+  track_order(a){const o=d.orders.find(o=>o.order_number==a.p_order_number.trim().toUpperCase()&&o.phone.replace(/\D/g,'').slice(-4)==a.p_phone_last4);return o?d.order_tracking.filter(t=>t.order_id==o.id):[]},
+  admin_export:()=>d,
+  admin_restore(a){if(!Object.keys(d).every(k=>Array.isArray(a.p_data[k])))throw Error('بیک اپ فائل درست نہیں');d=a.p_data},
+  admin_reset(a){if(a.p_confirm!='RESET')throw Error('RESET لکھیں');[...names,'products','categories'].forEach(n=>d[n]=[]);d.profiles=d.profiles.filter(p=>p.role=='admin')}};
+ const login=v=>{on=v;try{v?localStorage.setItem(KEY+'-login','1'):localStorage.removeItem(KEY+'-login')}catch{}return Promise.resolve({data:{session:v?{}:null},error:null})};
+ return{from,rpc:(n,a)=>run(()=>F[n](a)),
+  auth:{getSession:async()=>({data:{session:on?{user:{id:'demo'}}:null}}),signInWithPassword:()=>login(true),signUp:()=>login(true),signOut:()=>login(false),resetPasswordForEmail:async()=>({}),updateUser:async()=>({}),onAuthStateChange(){}},
+  storage:{from:()=>({upload:(path,file)=>new Promise(res=>{const f=new FileReader();f.onload=()=>{files[path]=f.result;res({data:{path},error:null})};f.readAsDataURL(file)}),getPublicUrl:path=>({data:{publicUrl:files[path]}}),createSignedUrl:async path=>files[path]?{data:{signedUrl:URL.createObjectURL(await(await fetch(files[path])).blob())}}:{error:{message:'ڈیمو میں تصویر صرف صفحہ کھلا رہنے تک رہتی ہے'}}})}};
+}
+const DEMO=(SUPABASE_URL+SUPABASE_ANON_KEY).includes('YOUR-');
+const db=DEMO?demoDB():supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const url=v=>/^https:\/\//i.test(v||'')?esc(v):'';
+const url=v=>/^(https:\/\/|data:image\/)/i.test(v||'')?esc(v):'';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let S={},D={},cart=load('cart',[]),lang=load('lang','ur'),done=null;
@@ -270,6 +332,7 @@ async function admin(tab='dash'){
 }
 function route(){const[p,a,b]=location.hash.slice(1).split('/');if(p!='cart')done=null;(P[p]||P.home)(a,b)}
 onhashchange=()=>{chrome();route();scrollTo(0,0)};
+$('#demo').hidden=!DEMO;
 init().catch(()=>app.textContent='سپر بیس سے رابطہ نہیں ہوا۔ فائل کے شروع میں URL اور Key چیک کریں۔');
 </script>
 </body>
