@@ -1,296 +1,276 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop</title><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
-<style>
-:root{--p:#6d1f4a;--bg:#fbf8fa}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#241a20;font:16px/1.5 system-ui,'Noto Nastaliq Urdu',sans-serif}
-header,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 4%;background:var(--p);color:#fff}
-header a,footer a{color:#fff}header img{height:40px}header input{flex:1;min-width:140px;width:auto}
-main{padding:20px 4%;min-height:70vh}
-.hero{background:var(--p);color:#fff;padding:48px 24px;border-bottom:8px double #fff8}
-.hero h1{font:700 2.4rem/1.3 Georgia,'Noto Nastaliq Urdu',serif;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin:16px 0}
-.card{background:#fff;border:1px dashed var(--p);padding:12px;color:inherit;text-decoration:none}
-.card img{width:100%;aspect-ratio:3/4;object-fit:cover}
-input,select,textarea,button{font:inherit;padding:8px;width:100%;margin:4px 0;border:1px solid #bbb;border-radius:4px}
-header select,header button,td button,td select,td input{width:auto}
-button{background:var(--p);color:#fff;cursor:pointer;width:auto;border-color:#fff6}
-form{max-width:520px}.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd;padding:6px;text-align:start;vertical-align:top}
-.admin{display:flex}.admin nav{background:var(--p);padding:12px;min-width:190px;min-height:100vh}
-.admin nav button{display:block;width:100%;text-align:start}.admin main{flex:1;min-width:0}
-.bar{background:var(--p);height:14px}
-@media(max-width:650px){.admin{display:block}.admin nav{min-height:0}.admin nav button{display:inline-block;width:auto}}
-</style>
-<header></header><main id="view">Loading…</main><footer></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!doctype html>
 <script>
-// ↓↓ صرف یہ دو لائنیں بدلیں (Supabase > Project Settings > API). Never use the service_role/secret key.
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_KEY = 'YOUR-PUBLISHABLE-OR-ANON-KEY';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const rs = n => 'Rs ' + Number(n || 0).toLocaleString();
-let S = {};
-const run = async q => { const { data, error } = await q; if (error) { alert(error.message); throw error; } return data; };
-async function loadSettings() {
-  S = (await run(db.from('settings').select('data').single())).data;
-  const r = document.documentElement.style;
-  r.setProperty('--p', S.primary); r.setProperty('--bg', S.bg); document.title = S.name;
-}
-async function upload(bucket, folder, file) {
-  const path = `${folder}/${crypto.randomUUID()}.${file.name.split('.').pop()}`;
-  await run(db.storage.from(bucket).upload(path, file));
-  return path;
-}
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-PUBLIC-ANON-KEY";
+</script>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--p:#7b1e3a;--s:#c9a227;--bg:#fbf7f4;--sf:#fff;--tx:#24171a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.8 system-ui,"Noto Nastaliq Urdu",sans-serif}
+header{position:sticky;top:0;background:var(--p);color:#fff;padding:8px 12px;z-index:2}
+header .row{justify-content:space-between}nav{display:flex;gap:14px;overflow-x:auto;white-space:nowrap}nav a{color:#fff;text-decoration:none}
+main{max-width:1000px;margin:auto;padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--sf);border:1px solid #8883;border-radius:12px;padding:10px;margin-bottom:10px;overflow-wrap:anywhere}
+img{max-width:100%;border-radius:8px}
+input,select,textarea,button,.btn{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #8886;background:var(--sf);color:var(--tx)}
+input,textarea,main select{width:100%;margin:4px 0}input[type=checkbox]{width:auto}
+button,.btn{background:var(--p);color:#fff;cursor:pointer;text-decoration:none;border:0;display:inline-block}
+#toast{position:fixed;bottom:12px;left:12px;right:12px;background:#222;color:#fff;padding:10px;border-radius:8px;display:none;z-index:3}
+s{opacity:.6}
+#paper{background:#fff;color:#000;margin:auto;padding:2mm;max-width:100%;text-align:center;line-height:1.6;overflow-wrap:anywhere}
+#paper table{width:100%;border-collapse:collapse}#paper td{border-bottom:1px dashed #999;text-align:start}
+@media print{header,#toast,.noprint{display:none!important}main{padding:0;margin:0;max-width:none}body{background:#fff}#paper{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="row"><b id="brand"></b><span><select id="lang"><option value="ur">اردو</option><option value="en">English</option><option value="both">Eng + اردو</option></select> <select id="theme"></select></span></div><nav id="nav"></nav></header>
+<main id="app"></main><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=v=>/^https:\/\//i.test(v||'')?esc(v):'';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let S={},D={},cart=load('cart',[]),lang=load('lang','ur'),done=null;
+const t=(ur,en)=>lang=='ur'?ur:lang=='en'?en:en+' / '+ur;
+const nm=r=>esc(t(r.name_ur,r.name_en));
+const toast=(m,bad)=>{const e=$('#toast');e.textContent=m;e.style.background=bad?'#b00020':'#176b3a';e.style.display='block';clearTimeout(e.h);e.h=setTimeout(()=>e.style.display='none',5000)};
+const q=async p=>{const{data,error}=await p;if(error){toast(t('غلطی: ','Error: ')+error.message,1);throw error}return data};
+const ok=()=>toast(t('کامیاب','Success'));
+const wa=(p,m)=>'https://wa.me/'+String(p||'').replace(/\D/g,'').replace(/^0/,'92')+'?text='+encodeURIComponent(m);
+const sms=(p,m)=>'sms:'+String(p||'').replace(/[^\d+]/g,'')+'?body='+encodeURIComponent(m);
+const form=(id,fn)=>$(id).onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await fn(Object.fromEntries(new FormData(e.target)),e.target)}catch(x){console.error(x)}b.disabled=false};
+const inp=(n,l,x='required')=>`<label>${esc(l)}<input name="${n}" ${x}></label>`;
+async function upload(bucket,file,folder=''){const path=folder+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();await q(db.storage.from(bucket).upload(path,file));return{path,url:db.storage.from(bucket).getPublicUrl(path).data.publicUrl}}
 
-function shopApp(){
-let cats = [], prods = [], fields = [], lang, user, search = '';
-let cart = JSON.parse(localStorage.cart || '[]'), stitch = null;
-const t = (en, ur) => lang === 'ur' ? ur || en : lang === 'en' || !ur ? en : `${en} / ${ur}`;
-const save = () => { localStorage.cart = JSON.stringify(cart); chrome(); };
-const show = h => $('#view').innerHTML = h;
-const form = (sel, fn) => $(sel).onsubmit = async e => {
-  e.preventDefault(); const b = e.submitter; b.disabled = true;
-  try { await fn(Object.fromEntries(new FormData(e.target)), e.target); } finally { b.disabled = false; }
+async function init(){
+ const names=['categories','products','themes','delivery_charges','payment_methods','site_settings','measurement_fields','gallery'];
+ const res=await Promise.all(names.map(n=>q(db.from(n).select('*'))));
+ names.forEach((n,i)=>D[n]=res[i].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)));
+ S=Object.fromEntries(D.site_settings.map(r=>[r.key,r.value]));
+ $('#theme').innerHTML=D.themes.filter(x=>x.is_active).map(x=>`<option>${esc(x.name)}</option>`).join('');
+ lang=load('lang',S.default_language||'ur');theme(load('theme',S.default_theme));chrome();route();
+}
+function theme(n){const x=D.themes.find(x=>x.name==n);if(!x)return;const c=x.colors;Object.entries({p:c.primary,s:c.secondary,bg:c.background,sf:c.surface,tx:c.text}).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));$('#theme').value=n}
+function chrome(){
+ document.documentElement.dir=lang=='en'?'ltr':'rtl';document.documentElement.lang=lang=='en'?'en':'ur';$('#lang').value=lang;
+ document.title=t(S.shop_name_ur,S.shop_name_en);
+ $('#brand').innerHTML=(url(S.logo_url)?`<img src="${url(S.logo_url)}" height="28" style="height:28px" alt=""> `:'')+esc(document.title);
+ $('#nav').innerHTML=[['home','ہوم','Home'],['cart','ٹوکری','Cart'],['stitch','سلائی','Tailoring'],['gallery','گیلری','Gallery'],['track','ٹریکنگ','Track'],['contact','رابطہ','Contact'],['account','اکاؤنٹ','Account'],['admin','ایڈمن','Admin']].map(([h,u,e])=>`<a href="#${h}">${t(u,e)}${h=='cart'?` (${cart.reduce((a,c)=>a+c.quantity,0)})`:''}</a>`).join('');
+}
+$('#lang').onchange=e=>{lang=e.target.value;save('lang',lang);chrome();route()};
+$('#theme').onchange=e=>{theme(e.target.value);save('theme',e.target.value)};
+
+const P={
+home(){
+ app.innerHTML=`<div class="row"><a class="btn" href="#stitch">${t('سلائی کا آرڈر دیں','Order tailoring')}</a><a class="btn" href="${wa(S.whatsapp,'السلام علیکم')}">WhatsApp</a>${url(S.facebook)?`<a class="btn" href="${url(S.facebook)}">Facebook</a>`:''}</div>
+ <input id="find" placeholder="${t('تلاش','Search')}"><select id="cat"><option value="">${t('تمام کیٹیگریز','All categories')}</option>${D.categories.filter(c=>c.is_active).map(c=>`<option value="${c.id}">${nm(c)}</option>`).join('')}</select><div class="grid" id="list"></div>`;
+ const show=()=>{const s=$('#find').value.toLowerCase(),c=$('#cat').value;
+  $('#list').innerHTML=D.products.filter(p=>p.is_active&&(!c||p.category_id==c)&&(p.name_en+p.name_ur).toLowerCase().includes(s)).sort((a,b)=>b.is_featured-a.is_featured).map(p=>`<div class="card">${url(p.image_url)?`<img loading="lazy" src="${url(p.image_url)}" alt="">`:''}<b>${p.is_featured?'★ ':''}${nm(p)}</b><div>${esc(t(p.description_ur,p.description_en)==' / '?'':t(p.description_ur||'',p.description_en||''))}</div><div>Rs ${+p.price} ${p.old_price?`<s>${+p.old_price}</s>`:''}</div><small>${t('اسٹاک','Stock')}: ${p.stock}</small><br><button data-add="${p.id}" ${p.stock?'':'disabled'}>${t('ٹوکری میں ڈالیں','Add to cart')}</button></div>`).join('')||t('کوئی چیز نہیں','No items')};
+ $('#find').oninput=$('#cat').onchange=show;show();
+ $('#list').onclick=e=>{const p=D.products.find(p=>p.id==e.target.dataset.add);if(!p)return;let c=cart.find(c=>c.product_id==p.id);if(!c)cart.push(c={product_id:p.id,quantity:0});if(c.quantity>=p.stock)return toast(t('اسٹاک ختم','No more stock'),1);c.quantity++;save('cart',cart);chrome();ok()};
+},
+cart(){
+ if(done){app.innerHTML=`<div class="card"><h3>${t('آرڈر مل گیا','Order placed')}: ${esc(done.no)}</h3><a href="#track/${esc(done.no)}">${t('ٹریک کریں','Track order')}</a><textarea id="m">${esc(done.msg)}</textarea><button id="send">WhatsApp</button></div>`;$('#send').onclick=()=>open(wa(S.whatsapp,$('#m').value));return}
+ cart=cart.filter(c=>D.products.some(p=>p.id==c.product_id));
+ if(!cart.length){app.textContent=t('ٹوکری خالی ہے','Cart is empty');return}
+ let sub=0;const rows=cart.map((c,i)=>{const p=D.products.find(p=>p.id==c.product_id);sub+=p.price*c.quantity;return`<div class="card row"><b>${nm(p)}</b> ${c.quantity} × ${+p.price} <button data-rm="${i}">✕</button></div>`}).join('');
+ app.innerHTML=rows+`<form id="f" class="card">${inp('name',t('نام','Name'))}${inp('phone',t('فون','Phone'),'required type="tel"')}${inp('address',t('پتا','Address'))}
+ <select name="city">${D.delivery_charges.filter(c=>c.is_active).map(c=>`<option value="${esc(c.city)}" data-c="${+c.charges}">${esc(t(c.city_ur||c.city,c.city))}</option>`).join('')}</select>
+ <select name="pay">${D.payment_methods.filter(m=>m.is_active).map(m=>`<option value="${m.id}">${nm(m)}</option>`).join('')}</select><div id="acc"></div>
+ ${inp('code',t('ڈسکاؤنٹ کوڈ','Discount code'),'')}<p id="sum"></p><button>${t('آرڈر دیں','Place order')}</button></form>`;
+ app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cart.splice(b.dataset.rm,1);save('cart',cart);chrome();P.cart()});
+ const f=$('#f');
+ const sum=async()=>{const d=f.code.value?+await q(db.rpc('check_discount',{p_code:f.code.value,p_subtotal:sub})):0,v=+(f.city.selectedOptions[0]?.dataset.c||0);$('#sum').textContent=`${t('کل','Total')}: ${sub} - ${d} + ${v} = Rs ${sub-d+v}`};
+ const acc=()=>{const m=D.payment_methods.find(m=>m.id==f.pay.value);if(!m)return;$('#acc').innerHTML=m.code=='cod'?'':`<div class="card">${[m.account_title,m.account_number,m.bank_name,m.iban,t(m.instructions_ur||'',m.instructions_en||'')].filter(x=>x&&x!=' / ').map(esc).join('<br>')}</div><label>${t('رسید کی تصویر','Payment receipt')}<input type="file" name="slip" accept="image/*,application/pdf"></label>`};
+ f.pay.onchange=acc;f.city.onchange=f.code.onchange=sum;acc();sum();
+ form('#f',async v=>{
+  let path=null;if(v.slip?.size){const u=(await db.auth.getSession()).data.session?.user.id||'guest';path=(await upload('payment-receipts',v.slip,u+'/')).path}
+  const r=await q(db.rpc('place_order',{p_name:v.name,p_phone:v.phone,p_address:v.address,p_city:v.city,p_payment_method:v.pay,p_items:cart,p_discount_code:v.code||null,p_receipt_path:path}));
+  done={no:r.order_number,msg:`السلام علیکم، میرا آرڈر ${r.order_number}، نام ${v.name}، کل رقم Rs ${r.total}`};cart=[];save('cart',cart);chrome();ok();P.cart()});
+},
+stitch(){
+ const f=D.measurement_fields.filter(x=>x.is_active);
+ app.innerHTML=`<form id="f" class="card">${inp('name',t('نام','Name'))}${inp('phone',t('فون','Phone'),'required type="tel"')}${inp('fabric',t('کپڑے کی قسم','Fabric'))}${inp('qty',t('تعداد','Quantity'),'type="number" min="1" max="100" value="1" required')}<div class="grid">${f.map(x=>inp('m_'+x.id,t(x.name_ur,x.name_en),'maxlength="20"')).join('')}</div>${inp('notes',t('نوٹس','Notes'),'')}<button>${t('بھیجیں','Submit')}</button></form>`;
+ mine().then(async me=>{if(!me)return;const old=await q(db.from('customer_measurements').select('*').eq('customer_id',me.id).order('created_at',{ascending:false}));const el=$('#f');if(!el||!el.fabric)return;el.elements.name.value=me.full_name||'';el.phone.value=me.phone||'';if(!old.length)return;
+  el.insertAdjacentHTML('afterbegin',`<select id="old"><option value="">${t('پرانی ناپ استعمال کریں','Use saved measurements')}</option>${old.map((m,i)=>`<option value="${i}">${esc(m.title)} — ${new Date(m.created_at).toLocaleDateString()}</option>`).join('')}</select>`);
+  $('#old').onchange=e=>{const m=old[e.target.value];if(m)f.forEach(x=>el['m_'+x.id].value=m.measurement_values[x.id]||'')}});
+ form('#f',async(v,el)=>{const no=await q(db.rpc('place_stitching_order',{p_name:v.name,p_phone:v.phone,p_fabric:v.fabric,p_quantity:+v.qty,p_values:Object.fromEntries(f.map(x=>[x.id,v['m_'+x.id]]).filter(a=>a[1])),p_notes:v.notes}));el.reset();toast(t('آرڈر نمبر: ','Order no: ')+no)});
+},
+gallery(){app.innerHTML=`<div class="grid">${D.gallery.filter(g=>g.is_active).map(g=>`<div class="card"><img loading="lazy" src="${url(g.image_url)}" alt=""><div>${esc(t(g.title_ur||'',g.title_en||''))}</div></div>`).join('')}</div>`},
+track(no=''){
+ app.innerHTML=`<form id="f" class="card">${inp('no',t('آرڈر نمبر','Order number'),`required value="${esc(no)}"`)}${inp('d',t('فون کے آخری 4 ہندسے','Last 4 phone digits'),'required pattern="[0-9]{4}" inputmode="numeric"')}<button>${t('تلاش','Track')}</button></form><div id="out"></div>`;
+ form('#f',async v=>{const r=await q(db.rpc('track_order',{p_order_number:v.no,p_phone_last4:v.d}));$('#out').innerHTML=r.map(x=>`<div class="card"><b>${label(x.status)}</b> — ${new Date(x.changed_at).toLocaleString()}<div>${esc(x.note)}</div></div>`).join('')||t('آرڈر نہیں ملا','Not found')});
+},
+contact(){
+ app.innerHTML=`<div class="card">${esc(t(S.address_ur,S.address_en))}<br><a href="tel:${esc(S.phone)}">${esc(S.phone)}</a><br>${url(S.map_link)?`<a href="${url(S.map_link)}">${t('نقشہ','Map')}</a> `:''}<a class="btn" href="${wa(S.whatsapp,'السلام علیکم')}">WhatsApp</a></div><form id="f" class="card">${inp('name',t('نام','Name'),'required maxlength="100"')}${inp('phone',t('فون','Phone'),'required minlength="7" maxlength="20"')}<textarea name="message" required maxlength="2000" placeholder="${t('پیغام','Message')}"></textarea><button>${t('بھیجیں','Send')}</button></form>`;
+ form('#f',async(v,el)=>{await q(db.from('messages').insert(v));el.reset();ok()});
+},
+admin,
+async account(tab){
+ const me=await mine();
+ if(!me){
+  app.innerHTML=`<form id="f" class="card">${inp('email','Email','type="email" required')}${inp('password',t('پاسورڈ','Password'),'type="password" minlength="6"')}<button>${t('لاگ ان','Login')}</button></form>
+  <form id="n" class="card"><b>${t('نیا اکاؤنٹ','New account')}</b>${inp('full_name',t('نام','Name'))}${inp('phone',t('فون','Phone'))}${inp('email','Email','type="email" required')}${inp('password',t('پاسورڈ','Password'),'type="password" minlength="6" required')}<button>${t('اکاؤنٹ بنائیں','Sign up')}</button></form><button id="forgot">${t('پاسورڈ بھول گئے','Forgot password')}</button>`;
+  const back=location.origin+location.pathname;
+  form('#f',async v=>{await q(db.auth.signInWithPassword(v));ok();P.account()});
+  form('#n',async v=>{const d=await q(db.auth.signUp({email:v.email,password:v.password,options:{data:{full_name:v.full_name,phone:v.phone},emailRedirectTo:back}}));d.session?P.account():toast(t('ای میل میں تصدیقی لنک دیکھیں','Check your email'))});
+  $('#forgot').onclick=async()=>{const m=$('#f').email.value;if(!m)return toast(t('پہلے ای میل لکھیں','Enter email first'),1);await q(db.auth.resetPasswordForEmail(m,{redirectTo:back}));ok()};
+  return}
+ const own=(n,c='*')=>q(db.from(n).select(c).eq('customer_id',me.id).order('created_at',{ascending:false}));
+ const[os,ms,cr]=await Promise.all([own('orders','*,order_items(*)'),own('customer_measurements'),own('credit_accounts')]);
+ app.innerHTML=`<form id="p" class="card">${['full_name','phone','address','city'].map(k=>inp(k,L(k),`value="${esc(me[k])}"`)).join('')}<button>${t('محفوظ کریں','Save')}</button></form>
+ <form id="pw" class="card">${inp('password',t('نیا پاسورڈ','New password'),'type="password" minlength="6" required')}<button>${t('پاسورڈ بدلیں','Change password')}</button></form>
+ ${cr.map(c=>`<div class="card">${t('ادھار باقی','Balance due')}: Rs ${+c.balance} ${esc(c.due_date)} <a href="#receipt/c/${c.id}">${t('رسید','Receipt')}</a></div>`).join('')}
+ <h3>${t('آرڈرز','Orders')}</h3>${os.map(o=>`<div class="card"><b>${esc(o.order_number)}</b> — Rs ${+o.total} — ${label(o.status)}<div>${o.order_items.map(i=>esc(i.item_name_ur||i.item_name_en)+' × '+i.quantity).join('، ')}</div><a href="#receipt/o/${o.id}">${t('رسید','Receipt')}</a></div>`).join('')}
+ <h3>${t('ناپ','Measurements')}</h3>${ms.map(m=>`<div class="card"><b>${esc(m.title)}</b><div>${measures(m.measurement_values)}</div></div>`).join('')}<button id="bye">${t('لاگ آؤٹ','Logout')}</button>`;
+ form('#p',async v=>{await q(db.from('profiles').update(v).eq('id',me.id));ok()});
+ form('#pw',async(v,el)=>{await q(db.auth.updateUser(v));el.reset();ok()});
+ if(tab=='pass')$('#pw').scrollIntoView();
+ $('#bye').onclick=async()=>{await db.auth.signOut();P.account()};
+},
+async receipt(kind,id){
+ if(!await mine())return P.account();
+ const set=await q(db.from('receipt_settings').select('*').single()),adm=await q(db.rpc('is_admin')),col=kind=='o'?'order_id':'credit_account_id';
+ let d;
+ if(kind=='o'){const o=await q(db.from('orders').select('*,order_items(*),payments(*)').eq('id',id).single());
+  d={customer_id:o.customer_id,customer_name:o.customer_name,phone:o.phone,total:+o.total,paid:o.payments.filter(p=>p.is_verified).reduce((a,p)=>a+ +p.amount,0),due_date:null,
+  items:o.order_items.map(i=>({category:i.category_name,name:i.item_name_ur||i.item_name_en,qty:i.quantity,price:+i.unit_price,total:+i.line_total}))};
+  if(+o.delivery_charges)d.items.push({name:'ڈیلیوری',qty:1,price:+o.delivery_charges,total:+o.delivery_charges});
+  if(+o.discount)d.items.push({name:'ڈسکاؤنٹ',qty:1,price:-o.discount,total:-o.discount});
+ }else{const c=await q(db.from('credit_accounts').select('*,profiles(full_name,phone),credit_entries(*)').eq('id',id).single());
+  d={customer_id:c.customer_id,customer_name:c.profiles?.full_name,phone:c.profiles?.phone,total:+c.total_billed,paid:+c.total_paid,due_date:c.due_date,
+  items:c.credit_entries.filter(e=>e.entry_type=='debit').map(e=>({name:e.note||'ادھار '+e.entry_date,qty:1,price:+e.amount,total:+e.amount}))}}
+ let row=(await q(db.from('receipts').select('*').eq(col,id).limit(1)))[0];
+ if(adm)row=await q((row?db.from('receipts').update(d).eq('id',row.id):db.from('receipts').insert({...d,[col]:id})).select().single());
+ const data={...d,receipt_number:row?.receipt_number||'—',receipt_date:row?.receipt_date||new Date()};
+ app.innerHTML=`<div class="noprint card"><select id="size">${[['',''],['57','57mm'],['58','58mm'],['60','60mm'],['80','80mm'],['90','90mm'],['148','A5'],['210','A4']].map(([v,l])=>`<option value="${v}">${l||t('سائز چنیں','Paper size')}</option>`).join('')}</select><div class="row"><input id="w" type="number" step="any" style="width:100px" value="${+set.paper_width_mm}"><select id="unit"><option value="1">mm</option><option value="25.4">inch</option></select></div><button id="print">${t('پرنٹ','Print')}</button> <a class="btn" id="wa">WhatsApp</a> <a class="btn" id="sm">SMS</a></div><div id="paper"></div><style id="page"></style>`;
+ const draw=()=>{const mm=Math.min(320,Math.max(30,$('#w').value*$('#unit').value||80));$('#paper').style.width=mm+'mm';$('#paper').innerHTML=slip(set,data);return mm};
+ draw();$('#w').oninput=$('#unit').onchange=draw;
+ $('#size').onchange=e=>{if(e.target.value){$('#unit').value=1;$('#w').value=e.target.value;draw()}};
+ $('#print').onclick=()=>{const mm=draw(),h=Math.ceil($('#paper').offsetHeight*.265)+5;$('#page').textContent=`@page{margin:0;size:${mm==210?'A4':mm==148?'A5':mm+'mm '+Math.max(h,mm+1)+'mm'}}`;print()};
+ const msg=`${set.shop_name}\nرسید ${data.receipt_number}\n${data.items.map(i=>`${i.name} × ${i.qty} = ${i.total}`).join('\n')}\nکل: ${data.total}\nجمع: ${data.paid}\nباقی: ${data.total-data.paid}`;
+ $('#wa').href=wa(data.phone,msg);$('#sm').href=sms(data.phone,msg);
+},
+qr(no){
+ const link=location.href.split('#')[0]+'#track/'+no,c=qrcode(0,'M');c.addData(link);c.make();
+ app.innerHTML=`<div id="paper" style="width:80mm"><b>${esc(no)}</b><br>${c.createImgTag(4)}<br><svg id="bar"></svg></div><p class="noprint"><button onclick="print()">${t('پرنٹ','Print')}</button></p>`;
+ JsBarcode('#bar',no,{width:1.4,height:50});
+}
 };
 
-function chrome() {
-  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
-  $('header').innerHTML = `${S.logo ? `<img src="${esc(S.logo)}" alt="">` : ''}<a href="#"><b>${esc(S.name)}</b></a>
-  <input id="q" type="search" placeholder="${t('Search', 'تلاش')}" value="${esc(search)}">
-  <select id="lang" aria-label="Language">${[['both','Both'],['en','English'],['ur','اردو']].map(([v,n]) => `<option value="${v}" ${v===lang?'selected':''}>${n}</option>`).join('')}</select>
-  <a href="#account">👤 ${t('Account','اکاؤنٹ')}</a><a href="#cart">🛒 ${cart.reduce((a,c)=>a+c.qty,0) + (stitch?1:0)}</a>`;
-  $('#lang').onchange = e => { lang = localStorage.lang = e.target.value; chrome(); route(); };
-  $('#q').onchange = e => { search = e.target.value; location.hash === '#shop' ? route() : location.hash = 'shop'; };
-  const num = String(S.wa || '').replace(/\D/g, '');
-  $('footer').innerHTML = `<span>${esc(S.phone)} ${esc(S.email)}</span>${num ? `<a href="https://wa.me/${num}">WhatsApp</a><a href="sms:+${num}">SMS</a>` : ''}
-  <span>Cash | EasyPaisa | JazzCash | Bank</span><a href="#admin" style="opacity:.6;font-size:12px">Admin login</a>`;
-}
-const card = p => `<a class="card" href="#p${p.id}">${p.colors?.[0] ? `<img src="${esc(p.colors[0].url)}" alt="">` : ''}<b>${esc(t(p.name,p.name_ur))}</b><br>${rs(p.price)}</a>`;
+const UR={full_name:'نام',phone:'فون',email:'ای میل',address:'پتا',city:'شہر',city_ur:'شہر (اردو)',status:'حالت',status_note:'حالت کا نوٹ',notes:'نوٹس',note:'نوٹ',order_id:'آرڈر',credit_account_id:'ادھار کھاتہ',account_id:'کھاتہ',amount:'رقم',method_id:'ادائیگی کا طریقہ',is_verified:'تصدیق شدہ',customer_id:'گاہک',customer_name:'گاہک کا نام',fabric_type:'کپڑے کی قسم',quantity:'تعداد',price:'قیمت',promised_date:'وعدے کی تاریخ',name_en:'نام (انگلش)',name_ur:'نام (اردو)',category_id:'کیٹیگری',description_en:'تفصیل (انگلش)',description_ur:'تفصیل (اردو)',old_price:'پرانی قیمت',stock:'اسٹاک',image_url:'تصویر',is_featured:'نمایاں',is_active:'چالو',sort_order:'ترتیب',title:'عنوان',title_en:'عنوان (انگلش)',title_ur:'عنوان (اردو)',measurement_values:'ناپ',due_date:'آخری تاریخ',entry_type:'قسم',entry_date:'تاریخ',account_title:'اکاؤنٹ کا نام',account_number:'اکاؤنٹ نمبر',bank_name:'بینک',iban:'آئی بین',instructions_ur:'ہدایات (اردو)',instructions_en:'ہدایات (انگلش)',code:'کوڈ',discount_type:'ڈسکاؤنٹ کی قسم',value:'قدر',expires_at:'ختم ہونے کی تاریخ',max_uses:'زیادہ سے زیادہ استعمال',charges:'چارجز',is_read:'پڑھا گیا',key:'کلید',is_public:'عوامی'};
+const L=k=>t(UR[k]||k,k.replace(/_/g,' '));
+const measures=v=>Object.entries(v||{}).map(([k,x])=>{const f=D.measurement_fields.find(f=>f.id==k);return esc(f?t(f.name_ur,f.name_en):k)+': '+esc(x)}).join('، ');
+async function mine(){const u=(await db.auth.getSession()).data.session?.user;return u?q(db.from('profiles').select('*').eq('user_id',u.id).eq('is_active',true).maybeSingle()):null}
+db.auth.onAuthStateChange(e=>{if(e=='PASSWORD_RECOVERY')setTimeout(()=>location.hash='account/pass')});
 
-function route() {
-  const h = location.hash.slice(1);
-  if (h === 'tailor') return tailor();
-  if (h === 'cart') return cartView();
-  if (h === 'account') return account();
-  if (/^p\d+$/.test(h)) return product(+h.slice(1));
-  const c = h.startsWith('c') ? +h.slice(1) : 0;
-  const list = prods.filter(p => (!c || p.category_id === c) && `${p.name} ${p.name_ur} ${p.description}`.toLowerCase().includes(search.toLowerCase()));
-  show(`<div class="hero"><h1>${esc(S.name)}</h1><p>${esc(S.tagline || '')}</p><a href="#tailor"><button>${t('Book stitching','سلائی بک کریں')}</button></a></div>
-  <div class="grid">${cats.map(x => `<a class="card" href="${/stitch|tailor/i.test(x.name) ? '#tailor' : '#c'+x.id}">${esc(t(x.name,x.name_ur))}</a>`).join('')}</div>
-  <div class="grid">${list.map(card).join('') || t('No products found','کوئی چیز نہیں ملی')}</div>`);
+// رسید: ہر چیز کا show / size / text
+const EL={logo:'لوگو',shop_name:'دکان کا نام',address:'پتا',phone:'فون',email:'ای میل',serial:'رسید نمبر',date:'تاریخ',customer:'گاہک',category:'کیٹیگری',item:'چیز',qty:'تعداد',price:'قیمت',total:'کل',paid:'جمع شدہ',balance:'باقی',due_date:'آخری تاریخ',thank_you:'شکریہ',terms:'شرائط'};
+function slip(s,d){
+ const E=k=>({show:true,size:k=='shop_name'?18:12,text:EL[k],...s.elements?.[k]});
+ const line=(k,v)=>E(k).show&&v?`<div style="font-size:${+E(k).size}px">${v}</div>`:'';
+ const row=(k,v)=>line(k,v!==''&&v!=null?esc(E(k).text)+': '+esc(v):'');
+ const cols=[['item','name'],['qty','qty'],['price','price'],['total','total']].filter(([k])=>E(k).show);
+ return(url(s.logo_url)?line('logo',`<img src="${url(s.logo_url)}" style="width:${E('logo').size*4}px" alt="">`):'')+['shop_name','address','phone','email','thank_you','terms'].slice(0,4).map(k=>line(k,esc(s[k]))).join('')+
+ row('serial',d.receipt_number)+row('date',new Date(d.receipt_date).toLocaleDateString())+row('customer',d.customer_name)+
+ `<table><tr>${cols.map(([k])=>`<td style="font-size:${+E(k).size}px"><b>${esc(E(k).text)}</b></td>`).join('')}</tr>${d.items.map(i=>`<tr>${cols.map(([k,f])=>`<td style="font-size:${+E(k).size}px">${esc(i[f])}${k=='item'&&i.category&&E('category').show?`<div style="font-size:${+E('category').size}px">${esc(i.category)}</div>`:''}</td>`).join('')}</tr>`).join('')}</table>`+
+ row('total',d.total)+row('paid',d.paid)+row('balance',d.total-d.paid)+row('due_date',d.due_date)+line('thank_you',esc(s.thank_you))+line('terms',esc(s.terms));
 }
-function product(id) {
-  const p = prods.find(x => x.id === id); if (!p) return show('Not found');
-  const cs = p.colors || [], sizes = p.sizes?.length ? p.sizes : S.sizes ? S.sizes.split(',') : [];
-  show(`<form id="f">${cs[0] ? `<img id="pic" src="${esc(cs[0].url)}" style="max-width:100%" alt="">` : ''}
-  <h2>${esc(t(p.name,p.name_ur))}</h2><b>${rs(p.price)}</b><p>${esc(p.description)}</p>
-  ${cs.length ? `<select name="color">${cs.map(c => `<option>${esc(c.color)}</option>`).join('')}</select>` : ''}
-  ${sizes.length ? `<select name="size">${sizes.map(s => `<option>${esc(s.trim())}</option>`).join('')}</select>` : ''}
-  <input name="custom" placeholder="${t('Custom size (optional)','اپنا سائز')}">
-  <input name="qty" type="number" min="1" max="${p.stock}" value="1" required>
-  <button ${p.stock ? '' : 'disabled'}>${p.stock ? t('Add to cart','ٹوکری میں ڈالیں') : t('Out of stock','دستیاب نہیں')}</button></form>`);
-  const sel = $('[name=color]'); if (sel) sel.onchange = () => $('#pic').src = cs[sel.selectedIndex].url;
-  form('#f', d => { cart.push({ id, name: p.name, price: p.price, color: d.color, size: d.custom || d.size, qty: +d.qty }); save(); location.hash = 'cart'; });
+const bar=()=>`<div class="row">${[['dash',['ڈیش بورڈ','Dashboard']],...Object.entries(T),['receipt',['رسید ترتیبات','Receipt setup']]].map(([k,v])=>`<a class="btn" href="#admin/${k}">${t(v[0],v[1])}</a>`).join('')}</div>`;
+async function dash(){
+ const get=(n,c='*')=>q(db.from(n).select(c).order('created_at',{ascending:false}).limit(1000));
+ const[o,st,pay,led,cr,pr,ms]=await Promise.all(['orders','stitching_orders','payments','credit_entries','credit_accounts','products','messages'].map(n=>get(n)));
+ const sum=(a,k)=>a.reduce((x,y)=>x+ +y[k],0),live=o.filter(x=>x.status!='cancelled'),low=pr.filter(p=>p.stock<=5);
+ app.innerHTML=bar()+`<div class="grid">${[['آج کے آرڈرز',o.filter(x=>new Date(x.created_at).toDateString()==new Date().toDateString()).length],['نئے آرڈرز',o.filter(x=>x.status=='new').length],['کل کمائی',sum(live,'total')+sum(st,'price')],['وصول شدہ',sum(pay.filter(p=>p.is_verified),'amount')+sum(led.filter(e=>e.entry_type=='payment'&&!e.payment_id),'amount')],['کل ادھار باقی',sum(cr,'balance')],['زیر تکمیل سلائی',st.filter(x=>!['ready','delivered'].includes(x.status)).length],['نئے پیغامات',ms.filter(m=>!m.is_read).length]].map(([a,b])=>`<div class="card">${a}<h2>${b}</h2></div>`).join('')}</div>
+ <h3>کم اسٹاک</h3><div class="card">${low.map(p=>nm(p)+' ('+p.stock+')').join('<br>')||'—'}</div><h3>حالیہ سرگرمی</h3><div class="card">${[...o,...st].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0,8).map(x=>esc(x.order_number||x.stitch_number)+' — '+esc(x.customer_name)+' — '+label(x.status)).join('<br>')||'—'}</div>`;
 }
-function tailor() {
-  show(`<h2>${t('Stitching booking','سلائی بکنگ')}</h2><p>${rs(S.stitch_price)}</p><form id="f">
-  ${fields.map(f => `<label>${esc(t(f.label,f.label_ur))} (${esc(f.unit)})<input name="${f.id}" type="number" step="0.25" min="0" value="${esc(stitch?.m[f.id])}"></label>`).join('')}
-  ${String(S.options || '').split(';').filter(x => x.includes(':')).map(x => { const [l, v] = x.split(':'); return `<label>${esc(l)}<select data-opt="${esc(l.trim())}">${v.split(',').map(o => `<option>${esc(o.trim())}</option>`).join('')}</select></label>`; }).join('')}
-  <textarea name="note" placeholder="${t('Design notes','ڈیزائن کی تفصیل')}">${esc(stitch?.note)}</textarea><button>${t('Add booking to cart','بکنگ شامل کریں')}</button></form>`);
-  form('#f', ({ note, ...m }) => { if (!Object.values(m).some(Boolean)) return alert('Enter at least one measurement'); const opts = [...document.querySelectorAll('[data-opt]')].map(s => `${s.dataset.opt}: ${s.value}`); stitch = { m, note: [...opts, note].filter(Boolean).join('; ') }; chrome(); location.hash = 'cart'; });
+async function setup(){
+ const s=await q(db.from('receipt_settings').select('*').single());
+ app.innerHTML=bar()+`<form id="f" class="card">${['shop_name','address','phone','email','thank_you','terms'].map(k=>inp(k,EL[k],`value="${esc(s[k])}"`)).join('')}${inp('logo_url','Logo URL',`value="${esc(s.logo_url||S.logo_url)}"`)}${inp('paper_width_mm','کاغذ کی چوڑائی (mm)',`type="number" min="30" max="320" value="${+s.paper_width_mm}" required`)}
+ ${Object.keys(EL).map(k=>{const e={show:true,size:k=='shop_name'?18:12,text:EL[k],...s.elements?.[k]};return`<div class="row"><label><input type="checkbox" name="s_${k}" ${e.show?'checked':''}> ${EL[k]}</label><input style="width:70px" type="number" min="8" max="40" name="z_${k}" value="${+e.size}"><input style="width:130px" name="t_${k}" value="${esc(e.text)}"></div>`}).join('')}<button>محفوظ کریں</button></form><div id="paper"></div>`;
+ const read=()=>{const v=Object.fromEntries(new FormData($('#f'))),o={elements:{}};for(const k of['shop_name','address','phone','email','thank_you','terms','logo_url','paper_width_mm'])o[k]=v[k];for(const k in EL)o.elements[k]={show:!!v['s_'+k],size:+v['z_'+k],text:v['t_'+k]};return o};
+ const show=()=>{const o=read();$('#paper').style.width=o.paper_width_mm+'mm';$('#paper').innerHTML=slip(o,{receipt_number:'RCP-000001',receipt_date:new Date(),customer_name:'نمونہ',items:[{category:'Clothes',name:'سوٹ',qty:1,price:2000,total:2000}],total:2000,paid:500,due_date:'2027-01-15'})};
+ show();$('#f').oninput=show;form('#f',async()=>{await q(db.from('receipt_settings').update(read()).eq('id',s.id));ok()});
 }
-function cartView() {
-  const total = cart.reduce((a,c) => a + c.price*c.qty, 0) + (stitch ? Number(S.stitch_price || 0) : 0);
-  const b = S.bank || {};
-  show(`<h2>${t('Cart','ٹوکری')}</h2>${cart.map((c,i) => `<p>${esc(c.name)} ${esc(c.color)} ${esc(c.size)} × ${c.qty}: ${rs(c.price*c.qty)} <button data-i="${i}">✕</button></p>`).join('')}
-  ${stitch ? `<p>${t('Stitching','سلائی')}: ${rs(S.stitch_price)} <button data-i="s">✕</button></p>` : ''}<h3>${rs(total)}</h3>
-  ${!cart.length && !stitch ? t('Your cart is empty','ٹوکری خالی ہے') : !user ? `<a href="#account">${t('Sign in to order','آرڈر کے لیے سائن ان کریں')}</a>` : `<form id="f">
-  <input name="name" placeholder="${t('Name','نام')}" required><input name="phone" placeholder="${t('Phone','فون')}" required><textarea name="address" placeholder="${t('Address','پتہ')}" required></textarea>
-  <select name="method" id="m">${S.cash === 'no' ? '' : '<option value="cash">Cash</option>'}${S.easypaisa ? '<option value="easypaisa">EasyPaisa</option>' : ''}${S.jazzcash ? '<option value="jazzcash">JazzCash</option>' : ''}${b.account ? '<option value="bank">Bank Transfer</option>' : ''}</select>
-  <div id="pay" hidden><p id="info" style="white-space:pre-line"></p><input name="txn_id" placeholder="Transaction ID"><input id="proof" type="file" accept="image/*,.pdf"></div>
-  <button>${t('Place order','آرڈر دیں')}</button></form>`}`);
-  document.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { x.dataset.i === 's' ? stitch = null : cart.splice(+x.dataset.i, 1); save(); cartView(); });
-  if (!$('#f')) return;
-  $('#m').onchange = e => {
-    const m = e.target.value; $('#pay').hidden = m === 'cash';
-    $('#proof').required = $('[name=txn_id]').required = m !== 'cash';
-    $('#info').textContent = m === 'bank' ? `Bank: ${b.name}\nTitle: ${b.title}\nAccount: ${b.account}\nBranch code: ${b.branch}` : S[m] || '';
-  };
-  $('#m').dispatchEvent(new Event('change'));
-  form('#f', async d => {
-    if (!d.method) return alert('No payment method is available');
-    const file = $('#proof').files[0];
-    if (d.method !== 'cash') { if (file.size > 5e6) return alert('Proof must be under 5 MB'); d.proof_path = await upload('proofs', user.id, file); }
-    const id = await run(db.rpc('place_order', { p: { ...d, items: cart, ...(stitch && { stitching: stitch }) } }));
-    cart = []; stitch = null; save(); alert('Order placed: #' + id); location.hash = 'account';
-  });
-}
-async function account() {
-  if (!user) {
-    show(`<h2>${t('Sign in','سائن ان')}</h2><form id="f"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" minlength="8" placeholder="Password" required>
-    <button value="in">${t('Sign in','سائن ان')}</button> <button value="up">${t('Create account','اکاؤنٹ بنائیں')}</button></form>`);
-    $('#f').onsubmit = async e => {
-      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
-      const r = await run(e.submitter.value === 'up' ? db.auth.signUp(d) : db.auth.signInWithPassword(d));
-      if (!r.session) return alert('Check your email to confirm your account');
-      user = r.user; account();
-    };
-    return;
-  }
-  const os = await run(db.from('orders').select().eq('user_id', user.id).order('id', { ascending: false }));
-  show(`<p>${esc(user.email)} <button id="out">${t('Sign out','سائن آؤٹ')}</button></p><h2>${t('My orders','میرے آرڈر')}</h2>
-  ${os.map(o => `<div class="card">#${o.id}, ${new Date(o.created_at).toLocaleDateString()}, ${rs(o.total)}<br><b>${esc(o.status)}</b>, ${o.paid ? 'paid' : 'payment pending'}<br>${t('Tracking','ٹریکنگ')}: ${esc(o.tracking || '-')}</div>`).join('') || t('No orders yet','ابھی کوئی آرڈر نہیں')}`);
-  $('#out').onclick = async () => { await db.auth.signOut(); user = null; account(); };
-}
-(async () => {
-  await loadSettings(); lang = localStorage.lang || S.lang;
-  user = (await db.auth.getSession()).data.session?.user;
-  [cats, prods, fields] = await Promise.all(['categories','products','measure_fields'].map(n => run(db.from(n).select().eq('active', true).order(n === 'products' ? 'id' : 'sort'))));
-  chrome(); route(); onhashchange = route;
-})();
-}
-function adminApp(){
-document.body.innerHTML='<div id="app"></div>';
-const TABS = ['Dashboard','Categories','Products & Inventory','Tailoring','Orders & Tracking','Payments & Banks','Customers','Settings','Backup & Reset','Account'];
-const STATUS = ['new','confirmed','stitching','shipped','delivered','cancelled'];
-let me, tab = 0;
-const view = () => $('#view');
-const all = async t => { let out = [], page; do { page = await run(db.from(t).select().order(t === 'admins' ? 'user_id' : 'id').range(out.length, out.length + 999)); out.push(...page); } while (page.length === 1000); return out; };
-const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
-const on = (sel, fn) => view().querySelectorAll(sel).forEach(b => b.onclick = () => fn(b.dataset.id, b));
+const ST={new:'نیا',preparing:'تیار ہو رہا ہے',shipped:'روانہ',delivered:'پہنچ گیا / حوالے',cancelled:'منسوخ',measured:'ناپ لی گئی',cut:'کٹائی ہو گئی',stitching:'سلائی جاری',ready:'تیار ہے'};
+const label=s=>t(ST[s]||s,s);
 
-// Generic add/edit/delete. Field spec: [key, label, type]
-async function crud(name, spec, after = '') {
-  const rows = await all(name), cats = name === 'products' ? await all('categories') : [];
-  view().innerHTML = `<h2>${TABS[tab]}</h2><form id="f"></form>${table(['Name','Info',''], rows.map(r => [esc(r.name || r.label), esc(name === 'products' ? `${rs(r.price)}, stock ${r.stock}` : r.active ? 'active' : 'hidden'), `<button data-id="${r.id}" class="e">Edit</button><button data-id="${r.id}" class="d">Delete</button>`]))}${after}`;
-  const edit = r => {
-    $('#f').innerHTML = spec.map(([k, l, type = 'text']) => {
-      const v = r[k];
-      if (type === 'check') return `<label><input type="checkbox" name="${k}" style="width:auto" ${v === false ? '' : 'checked'}> ${l}</label><br>`;
-      if (type === 'cat') return `<label>${l}<select name="${k}">${cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`;
-      if (type === 'colors') return `<label>${l}<textarea name="${k}">${esc((v || []).map(c => `${c.color}|${c.url}`).join('\n'))}</textarea></label><label>Upload image for color <input id="color" placeholder="Color name"><input id="img" type="file" accept="image/*"></label>`;
-      return `<label>${l}<input name="${k}" type="${type}" step="any" min="0" value="${esc(v)}" ${['name','label','price','stock'].includes(k) ? 'required' : ''}></label>`;
-    }).join('') + `<button>${r.id ? 'Save changes' : 'Add'}</button>`;
-    if ($('#img')) $('#img').onchange = async e => {
-      const color = $('#color').value.trim() || 'Default';
-      const url = db.storage.from('media').getPublicUrl(await upload('media', 'products', e.target.files[0])).data.publicUrl;
-      const box = $('[name=colors]'); box.value = `${box.value}\n${color}|${url}`.trim();
-    };
-    $('#f').onsubmit = async e => {
-      e.preventDefault(); const fd = new FormData(e.target), d = {};
-      for (const [k, , type] of spec) {
-        const v = fd.get(k);
-        d[k] = type === 'check' ? !!v : type === 'number' || type === 'cat' ? Number(v) || (type === 'cat' ? null : 0)
-          : type === 'list' ? v.split(',').map(s => s.trim()).filter(Boolean)
-          : type === 'colors' ? v.split('\n').filter(x => x.includes('|')).map(x => { const [color, ...u] = x.split('|'); return { color, url: u.join('|').trim() }; }) : v;
-      }
-      await run(r.id ? db.from(name).update(d).eq('id', r.id) : db.from(name).insert(d)); render();
-    };
-  };
-  edit({});
-  on('.e', id => { edit(rows.find(r => r.id == id)); scrollTo(0, 0); });
-  on('.d', async id => { if (confirm('Delete this item?')) { await run(db.from(name).delete().eq('id', id)); render(); } });
-}
+// table: [اردو, English, fields]  (:n نمبر :b ہاں/نہیں :d تاریخ :i تصویر :s= انتخاب :r= حوالہ)
+const names='name_en name_ur ';
+const T={
+orders:['آرڈرز','Orders','status:s=new|preparing|shipped|delivered|cancelled status_note notes'],
+payments:['ادائیگیاں','Payments','order_id:r=orders credit_account_id:r=credit_accounts amount:n method_id:r=payment_methods is_verified:b notes'],
+stitching_orders:['سلائی','Tailoring','customer_name phone fabric_type quantity:n price:n status:s=measured|cut|stitching|ready|delivered promised_date:d notes'],
+products:['پروڈکٹس','Products',names+'category_id:r=categories description_en description_ur price:n old_price:n stock:n image_url:i=product-images is_featured:b is_active:b'],
+categories:['کیٹیگریز','Categories',names+'sort_order:n is_active:b'],
+measurement_fields:['ناپ کے خانے','Fields',names+'sort_order:n is_active:b'],
+profiles:['گاہک','Customers','full_name phone email address city is_active:b'],
+customer_measurements:['ناپ','Measurements','customer_id:r=profiles customer_name phone title measurement_values:j notes'],
+credit_accounts:['ادھار کھاتے','Credit','customer_id:r=profiles due_date:d notes'],
+credit_entries:['ادھار اندراج','Ledger','account_id:r=credit_accounts entry_type:s=debit|payment amount:n entry_date:d note'],
+payment_methods:['طریقے','Methods',names+'account_title account_number bank_name iban instructions_ur instructions_en sort_order:n is_active:b'],
+discount_codes:['ڈسکاؤنٹ','Discounts','code discount_type:s=percent|amount value:n expires_at:d max_uses:n is_active:b'],
+delivery_charges:['ڈیلیوری','Delivery','city city_ur charges:n is_active:b'],
+gallery:['گیلری','Gallery','image_url:i=gallery title_en title_ur sort_order:n is_active:b'],
+messages:['پیغامات','Messages','is_read:b'],
+site_settings:['سیٹنگز','Settings','key value is_public:b']};
+const sel=n=>n=='credit_accounts'?'*,profiles(full_name,phone)':'*';
+const title=r=>r.profiles?.full_name||r.order_number||r.stitch_number||r.name_ur||r.full_name||r.customer_name||r.name||r.code||r.city||r.key||r.title_ur||r.entry_type||r.amount||r.id?.slice(0,8);
 
-function orderList(rows) {
-  return table(['Order','Customer','Items / measurements','Payment','Status / tracking'], rows.map(o => [
-    `#${o.id}<br>${new Date(o.created_at).toLocaleString()}<br>${rs(o.total)}`, esc(`${o.name}, ${o.phone}, ${o.address}`),
-    esc([...(o.items || []).map(i => `${i.name} ${i.color || ''} ${i.size || ''} ×${i.qty}`), ...Object.entries(o.measurements || {}).map(([k, v]) => `${k}: ${v}`)].join('; ')),
-    `${esc(o.method)} ${esc(o.txn_id)}<br>${o.proof_path ? `<button class="proof" data-id="${o.id}">View proof</button>` : ''}<button class="paid" data-id="${o.id}">${o.paid ? 'Paid ✓ (undo)' : 'Mark paid'}</button>`,
-    `<select id="s${o.id}">${STATUS.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`)}</select><input id="t${o.id}" value="${esc(o.tracking)}" placeholder="Courier / tracking no."><button class="upd" data-id="${o.id}">Save</button>`]));
+async function admin(tab='dash'){
+ if(!(await db.auth.getSession()).data.session){
+  app.innerHTML=`<form id="f" class="card">${inp('email','Email','type="email" required')}${inp('password',t('پاسورڈ','Password'),'type="password" required')}<button>${t('لاگ ان','Login')}</button></form>`;
+  return form('#f',async v=>{await q(db.auth.signInWithPassword(v));admin(tab)})}
+ if(!await q(db.rpc('is_admin'))){await db.auth.signOut();return toast(t('آپ ایڈمن نہیں','Not an admin'),1)}
+ if(tab=='receipt')return setup();
+ if(!T[tab])return dash();
+ const [u,e,spec]=T[tab],fields=spec.split(' ').map(s=>s.split(/[:=]/));
+ const rows=await q(db.from(tab).select(sel(tab)).order('created_at',{ascending:false}).limit(200));
+ const refs={};for(const [n,k,a] of fields)if(k=='r')refs[n]=await q(db.from(a).select(sel(a)).limit(1000));
+ const refName=r=>r.profiles?title(r)+' ('+r.balance+')':title(r);
+ app.innerHTML=`${bar()}
+ <div class="row card"><button id="bk">${t('بیک اپ','Backup')}</button><label>${t('بحالی','Restore')}<input type="file" id="rs" accept=".json"></label><button id="wipe">Reset</button><button id="out">${t('لاگ آؤٹ','Logout')}</button></div>
+ <h3>${t(u,e)}</h3>${tab=='site_settings'?`<label>Logo<input type="file" id="logo" accept="image/*"></label>`:''}<button id="add">+ ${t('نیا','New')}</button><input id="find" placeholder="${t('تلاش','Search')}"><div id="edit"></div><div id="rows"></div>`;
+ const show=()=>$('#rows').innerHTML=rows.map((r,i)=>[r,i]).filter(([r])=>JSON.stringify(r).includes($('#find').value)).map(([r,i])=>{
+  let extra='';
+  if(r.phone&&(r.order_number||r.stitch_number||tab=='messages')){const tpl=r.order_number?S.msg_order:r.stitch_number?S.msg_stitching:'السلام علیکم {name}',m=(tpl||'').replace(/\{(\w+)\}/g,(_,k)=>k=='name'?r.customer_name||r.name:k=='status'?ST[r.status]:r[k]??'');extra=`<a class="btn" href="${esc(wa(r.phone,m))}">WhatsApp</a> <a class="btn" href="${esc(sms(r.phone,m))}">SMS</a>`}
+  if(r.order_number)extra+=` <a class="btn" href="#receipt/o/${r.id}">رسید</a> <a class="btn" href="#qr/${esc(r.order_number)}">QR</a>`;
+  if(tab=='credit_accounts'){const m=(S.msg_credit||'').replace(/\{(\w+)\}/g,(_,k)=>k=='name'?r.profiles?.full_name:r[k]??'');extra+=` <a class="btn" href="#receipt/c/${r.id}">رسید</a> <a class="btn" href="${esc(wa(r.profiles?.phone,m))}">یاد دہانی</a>`}
+  if(r.receipt_path)extra+=`<button data-slip="${i}">${t('رسید دیکھیں','View slip')}</button>`;
+  return`<div class="card"><b>${esc(title(r))}</b><div>${esc([r.phone,r.total&&'Rs '+r.total,r.address,r.message,r.value,r.balance&&t('باقی ','Due ')+r.balance,r.status&&label(r.status),r.payment_status,r.stock!=null?'Stock '+r.stock:'',r.measurement_values&&Object.entries(r.measurement_values).map(([k,v])=>(D.measurement_fields.find(x=>x.id==k)?.name_ur||k)+': '+v).join('، ')].filter(Boolean).join(' • '))}</div><button data-e="${i}">${t('بدلیں','Edit')}</button> <button data-d="${i}">${t('ختم','Delete')}</button> ${extra}</div>`}).join('');
+ const edit=(r={})=>{
+  $('#edit').innerHTML=`<form id="f" class="card">${fields.map(([n,k,a])=>{const v=r[n]??(k=='b'&&!r.id?true:'');
+   if(k=='b')return`<label><input type="checkbox" name="${n}" ${v&&n!='is_verified'&&n!='is_read'||r[n]?'checked':''}> ${L(n)}</label><br>`;
+   if(k=='s'||k=='r'){const o=k=='s'?a.split('|').map(x=>[x,x]):[['','—'],...refs[n].map(x=>[x.id,refName(x)])];return`<label>${L(n)}<select name="${n}">${o.map(([x,l])=>`<option value="${x}" ${x==v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
+   if(k=='i')return inp(n,L(n),`value="${esc(v)}"`)+`<input type="file" data-up="${n}" data-b="${a}" accept="image/*">`;
+   return inp(n,L(n),`value="${esc(k=='j'?JSON.stringify(v||{}):v)}" type="${k=='n'?'number':k=='d'?'date':'text'}" step="any"`)}).join('')}<button>${t('محفوظ کریں','Save')}</button></form>`;
+  scrollTo(0,$('#edit').offsetTop-90);
+  app.querySelectorAll('[data-up]').forEach(el=>el.onchange=async()=>{$('#f')[el.dataset.up].value=(await upload(el.dataset.b,el.files[0])).url;ok()});
+  form('#f',async(v,el)=>{const o={};for(const[n,k]of fields){let x=k=='b'?el[n].checked:v[n];if(x==='')x=null;if(k=='j')x=JSON.parse(x||'{}');if(x!==null||r.id)o[n]=x}
+   await q(r.id?db.from(tab).update(o).eq('id',r.id):db.from(tab).insert(o));await init();ok()})};
+ show();$('#find').oninput=show;$('#add').onclick=()=>edit();
+ $('#rows').onclick=async ev=>{const d=ev.target.dataset;
+  if(d.e)edit(rows[d.e]);
+  if(d.d&&confirm(t('واقعی ختم کریں؟','Delete?'))){await q(db.from(tab).delete().eq('id',rows[d.d].id));await init();ok()}
+  if(d.slip)location.href=(await q(db.storage.from('payment-receipts').createSignedUrl(rows[d.slip].receipt_path,300))).signedUrl};
+ if($('#logo'))$('#logo').onchange=async ev=>{const x=await upload('logos',ev.target.files[0]);await q(db.from('site_settings').update({value:x.url}).eq('key','logo_url'));await init();ok()};
+ $('#out').onclick=async()=>{await db.auth.signOut();admin()};
+ $('#bk').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await q(db.rpc('admin_export')))],{type:'application/json'}));a.download='backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+ $('#rs').onchange=async ev=>{if(!confirm(t('موجودہ ڈیٹا بدل جائے گا۔ جاری رکھیں؟','Replace current data?')))return;await q(db.rpc('admin_restore',{p_data:JSON.parse(await ev.target.files[0].text())}));await init();ok()};
+ $('#wipe').onclick=async()=>{if(!confirm(t('سارا ڈیٹا مٹ جائے گا؟','Erase data?'))||!confirm(t('آخری بار تصدیق کریں','Confirm again')))return;await q(db.rpc('admin_reset',{p_confirm:prompt('RESET لکھیں')}));await init();ok()};
 }
-function wireOrders(rows) {
-  const set = async (id, d) => { await run(db.from('orders').update(d).eq('id', id)); render(); };
-  on('.upd', id => set(id, { status: $('#s' + id).value, tracking: $('#t' + id).value }));
-  on('.paid', id => set(id, { paid: !rows.find(o => o.id == id).paid }));
-  on('.proof', async id => { const w = open(); const d = await run(db.storage.from('proofs').createSignedUrl(rows.find(o => o.id == id).proof_path, 120)); w.location = d.signedUrl; });
-}
-function settingsForm(title, keys) {
-  view().innerHTML = `<h2>${title}</h2><form id="f">${keys.map(([k, l, type = 'text']) => {
-    const v = k.startsWith('bank.') ? S.bank?.[k.slice(5)] : S[k];
-    return `<label>${l}${k === 'lang' ? `<select name="lang">${['both','en','ur'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`)}</select>` : `<input name="${k}" type="${type}" value="${esc(v)}">`}</label>`;
-  }).join('')}${title === 'Settings' ? '<label>New logo<input id="logo" type="file" accept="image/*"></label>' : ''}<button>Save settings</button></form>`;
-  $('#f').onsubmit = async e => {
-    e.preventDefault(); const d = { ...S, bank: { ...S.bank } };
-    for (const [k, v] of new FormData(e.target)) k.startsWith('bank.') ? d.bank[k.slice(5)] = v : d[k] = v;
-    const f = $('#logo')?.files[0];
-    if (f) d.logo = db.storage.from('media').getPublicUrl(await upload('media', 'brand', f)).data.publicUrl;
-    await run(db.from('settings').update({ data: d }).eq('id', 1)); await loadSettings(); alert('Settings saved');
-  };
-}
-function download(name, text) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff' + text])), download: name });
-  a.click(); URL.revokeObjectURL(a.href);
-}
-const PAGES = [
-  async () => {
-    const [o, c, p] = await Promise.all(['orders','profiles','products'].map(all));
-    const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 864e5).toDateString());
-    const sums = days.map(d => o.filter(x => x.status !== 'cancelled' && new Date(x.created_at).toDateString() === d).reduce((a, x) => a + +x.total, 0));
-    const stats = { 'New orders': o.filter(x => x.status === 'new').length, 'Total orders': o.length, 'Paid sales': rs(o.filter(x => x.paid && x.status !== 'cancelled').reduce((a, x) => a + +x.total, 0)), 'Pending payments': o.filter(x => !x.paid && x.status !== 'cancelled').length, Customers: c.length, Products: p.length };
-    view().innerHTML = `<h2>Dashboard</h2><div class="grid">${Object.entries(stats).map(([k, v]) => `<div class="card">${k}<h2>${v}</h2></div>`).join('')}</div><h3>Orders value, last 7 days</h3>${days.map((d, i) => `<div>${d}: ${rs(sums[i])}<div class="bar" style="width:${sums[i] / Math.max(...sums, 1) * 100}%"></div></div>`).join('')}`;
-  },
-  () => crud('categories', [['name','Name'],['name_ur','Urdu name'],['sort','Order','number'],['active','Visible','check']]),
-  () => crud('products', [['name','Name'],['name_ur','Urdu name'],['category_id','Category','cat'],['description','Description'],['price','Price','number'],['stock','Stock','number'],['sizes','Sizes (comma separated)','list'],['colors','Colors (one per line: color|image URL)','colors'],['active','Visible','check']]),
-  async () => {
-    const rows = (await all('orders')).filter(o => Object.keys(o.measurements || {}).length).reverse();
-    await crud('measure_fields', [['label','Field name'],['label_ur','Urdu name'],['unit','Unit'],['sort','Order','number'],['active','Visible','check']], '<h3>Stitching orders</h3>' + orderList(rows));
-    wireOrders(rows);
-  },
-  async () => {
-    const rows = (await all('orders')).reverse();
-    view().innerHTML = `<h2>Orders</h2><select id="flt"><option value="">All statuses</option>${STATUS.map(s => `<option>${s}</option>`)}</select><div id="list"></div>`;
-    const draw = () => { const r = rows.filter(o => !$('#flt').value || o.status === $('#flt').value); $('#list').innerHTML = orderList(r); wireOrders(rows); };
-    $('#flt').onchange = draw; draw();
-  },
-  async () => {
-    settingsForm('Payments & Banks', [['cash','Cash on delivery (yes / no)'],['easypaisa','EasyPaisa number and title'],['jazzcash','JazzCash number and title'],['bank.name','Bank name'],['bank.title','Account title'],['bank.account','Account number'],['bank.branch','Branch code']]);
-    const rows = (await all('orders')).filter(o => !o.paid && o.status !== 'cancelled');
-    view().insertAdjacentHTML('beforeend', '<p>Write no to turn off cash. A blank number hides that method.</p><h3>Payments to verify</h3>' + orderList(rows)); wireOrders(rows);
-  },
-  async () => {
-    const [c, o] = await Promise.all(['profiles','orders'].map(all));
-    view().innerHTML = '<h2>Customers</h2>' + table(['Email','Joined','Order history'], c.map(u => [esc(u.email), new Date(u.created_at).toLocaleDateString(), o.filter(x => x.user_id === u.id).map(x => `#${x.id} ${rs(x.total)} ${esc(x.status)}`).join('<br>')]));
-  },
-  () => settingsForm('Settings', [['name','Site name'],['tagline','Banner text'],['primary','Theme color','color'],['bg','Background','color'],['lang','Default language'],['sizes','Default sizes (comma separated)'],['options','Stitching options, e.g. Collar: Round, V-neck; Sleeves: Full, Half'],['stitch_price','Stitching price','number'],['phone','Phone'],['email','Email'],['wa','WhatsApp (923001234567)']]),
-  () => {
-    view().innerHTML = '<h2>Backup & Reset</h2><button id="json">Export JSON backup</button> <button id="csv">Export orders CSV</button><h3>Reset</h3><button id="rs">Reset theme and language</button> <button id="ro">Delete all orders</button>';
-    $('#json').onclick = async () => {
-      const names = ['settings','categories','products','measure_fields','orders','profiles'], data = await Promise.all(names.map(all));
-      download('backup.json', JSON.stringify(Object.fromEntries(names.map((n, i) => [n, data[i]])), null, 2));
-    };
-    $('#csv').onclick = async () => {
-      const keys = ['id','created_at','name','phone','address','total','method','txn_id','status','paid','tracking','items','measurements'];
-      const cell = v => { let s = typeof v === 'object' && v ? JSON.stringify(v) : String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-      download('orders.csv', [keys.join(','), ...(await all('orders')).map(o => keys.map(k => cell(o[k])).join(','))].join('\n'));
-    };
-    $('#rs').onclick = async () => { if (prompt('Type RESET to restore default colors and language') !== 'RESET') return; await run(db.from('settings').update({ data: { ...S, primary: '#6d1f4a', bg: '#fbf8fa', lang: 'both' } }).eq('id', 1)); await loadSettings(); alert('Reset done'); };
-    $('#ro').onclick = async () => { if (prompt('This cannot be undone. Export a backup first. Type DELETE ORDERS') !== 'DELETE ORDERS') return; await run(db.from('orders').delete().gt('id', 0)); alert('Orders deleted'); };
-  },
-  () => {
-    view().innerHTML = `<h2>Account</h2><p>Signed in as ${esc(me.email)}</p><button id="out">Sign out</button>`;
-    $('#out').onclick = async () => { await db.auth.signOut(); location.reload(); };
-  }
-];
-async function render() { view().innerHTML = 'Loading…'; await PAGES[tab](); }
-(async () => {
-  await loadSettings();
-  me = (await db.auth.getSession()).data.session?.user;
-  if (!me) {
-    $('#app').innerHTML = '<main><h2>Admin login</h2><form id="f"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Sign in</button></form></main>';
-    $('#f').onsubmit = async e => { e.preventDefault(); await run(db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)))); location.reload(); };
-    return;
-  }
-  if (!await run(db.rpc('is_admin'))) { $('#app').innerHTML = '<main>This account is not an admin. <button id="out">Sign out</button></main>'; $('#out').onclick = async () => { await db.auth.signOut(); location.reload(); }; return; }
-  $('#app').innerHTML = `<div class="admin"><nav>${TABS.map((n, i) => `<button data-i="${i}">${n}</button>`).join('')}</nav><main id="view"></main></div>`;
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = +b.dataset.i; render(); });
-  db.channel('o').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, p => { alert('New order #' + p.new.id); if (tab === 0) render(); }).subscribe();
-  render();
-})();
-}
-const isAdmin = location.hash === '#admin';
-addEventListener('hashchange', () => { if (isAdmin !== (location.hash === '#admin')) location.reload(); });
-isAdmin ? adminApp() : shopApp();
-</script></html>
+function route(){const[p,a,b]=location.hash.slice(1).split('/');if(p!='cart')done=null;(P[p]||P.home)(a,b)}
+onhashchange=()=>{chrome();route();scrollTo(0,0)};
+init().catch(()=>app.textContent='سپر بیس سے رابطہ نہیں ہوا۔ فائل کے شروع میں URL اور Key چیک کریں۔');
+</script>
+</body>
+</html>
