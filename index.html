@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop</title><style>
+<title>Shop</title><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
 :root{--p:#6d1f4a;--bg:#fbf8fa}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#241a20;font:16px/1.5 system-ui,'Noto Nastaliq Urdu',sans-serif}
 header,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 4%;background:var(--p);color:#fff}
@@ -96,8 +97,9 @@ function product(id) {
 function tailor() {
   show(`<h2>${t('Stitching booking','سلائی بکنگ')}</h2><p>${rs(S.stitch_price)}</p><form id="f">
   ${fields.map(f => `<label>${esc(t(f.label,f.label_ur))} (${esc(f.unit)})<input name="${f.id}" type="number" step="0.25" min="0" value="${esc(stitch?.m[f.id])}"></label>`).join('')}
+  ${String(S.options || '').split(';').filter(x => x.includes(':')).map(x => { const [l, v] = x.split(':'); return `<label>${esc(l)}<select data-opt="${esc(l.trim())}">${v.split(',').map(o => `<option>${esc(o.trim())}</option>`).join('')}</select></label>`; }).join('')}
   <textarea name="note" placeholder="${t('Design notes','ڈیزائن کی تفصیل')}">${esc(stitch?.note)}</textarea><button>${t('Add booking to cart','بکنگ شامل کریں')}</button></form>`);
-  form('#f', ({ note, ...m }) => { if (!Object.values(m).some(Boolean)) return alert('Enter at least one measurement'); stitch = { m, note }; chrome(); location.hash = 'cart'; });
+  form('#f', ({ note, ...m }) => { if (!Object.values(m).some(Boolean)) return alert('Enter at least one measurement'); const opts = [...document.querySelectorAll('[data-opt]')].map(s => `${s.dataset.opt}: ${s.value}`); stitch = { m, note: [...opts, note].filter(Boolean).join('; ') }; chrome(); location.hash = 'cart'; });
 }
 function cartView() {
   const total = cart.reduce((a,c) => a + c.price*c.qty, 0) + (stitch ? Number(S.stitch_price || 0) : 0);
@@ -106,7 +108,7 @@ function cartView() {
   ${stitch ? `<p>${t('Stitching','سلائی')}: ${rs(S.stitch_price)} <button data-i="s">✕</button></p>` : ''}<h3>${rs(total)}</h3>
   ${!cart.length && !stitch ? t('Your cart is empty','ٹوکری خالی ہے') : !user ? `<a href="#account">${t('Sign in to order','آرڈر کے لیے سائن ان کریں')}</a>` : `<form id="f">
   <input name="name" placeholder="${t('Name','نام')}" required><input name="phone" placeholder="${t('Phone','فون')}" required><textarea name="address" placeholder="${t('Address','پتہ')}" required></textarea>
-  <select name="method" id="m"><option value="cash">Cash</option>${S.easypaisa ? '<option value="easypaisa">EasyPaisa</option>' : ''}${S.jazzcash ? '<option value="jazzcash">JazzCash</option>' : ''}${b.account ? '<option value="bank">Bank Transfer</option>' : ''}</select>
+  <select name="method" id="m">${S.cash === 'no' ? '' : '<option value="cash">Cash</option>'}${S.easypaisa ? '<option value="easypaisa">EasyPaisa</option>' : ''}${S.jazzcash ? '<option value="jazzcash">JazzCash</option>' : ''}${b.account ? '<option value="bank">Bank Transfer</option>' : ''}</select>
   <div id="pay" hidden><p id="info" style="white-space:pre-line"></p><input name="txn_id" placeholder="Transaction ID"><input id="proof" type="file" accept="image/*,.pdf"></div>
   <button>${t('Place order','آرڈر دیں')}</button></form>`}`);
   document.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { x.dataset.i === 's' ? stitch = null : cart.splice(+x.dataset.i, 1); save(); cartView(); });
@@ -116,7 +118,9 @@ function cartView() {
     $('#proof').required = $('[name=txn_id]').required = m !== 'cash';
     $('#info').textContent = m === 'bank' ? `Bank: ${b.name}\nTitle: ${b.title}\nAccount: ${b.account}\nBranch code: ${b.branch}` : S[m] || '';
   };
+  $('#m').dispatchEvent(new Event('change'));
   form('#f', async d => {
+    if (!d.method) return alert('No payment method is available');
     const file = $('#proof').files[0];
     if (d.method !== 'cash') { if (file.size > 5e6) return alert('Proof must be under 5 MB'); d.proof_path = await upload('proofs', user.id, file); }
     const id = await run(db.rpc('place_order', { p: { ...d, items: cart, ...(stitch && { stitching: stitch }) } }));
@@ -242,15 +246,15 @@ const PAGES = [
     $('#flt').onchange = draw; draw();
   },
   async () => {
-    settingsForm('Payments & Banks', [['easypaisa','EasyPaisa number and title'],['jazzcash','JazzCash number and title'],['bank.name','Bank name'],['bank.title','Account title'],['bank.account','Account number'],['bank.branch','Branch code']]);
+    settingsForm('Payments & Banks', [['cash','Cash on delivery (yes / no)'],['easypaisa','EasyPaisa number and title'],['jazzcash','JazzCash number and title'],['bank.name','Bank name'],['bank.title','Account title'],['bank.account','Account number'],['bank.branch','Branch code']]);
     const rows = (await all('orders')).filter(o => !o.paid && o.status !== 'cancelled');
-    view().insertAdjacentHTML('beforeend', '<p>Cash is always available. A blank number hides that method.</p><h3>Payments to verify</h3>' + orderList(rows)); wireOrders(rows);
+    view().insertAdjacentHTML('beforeend', '<p>Write no to turn off cash. A blank number hides that method.</p><h3>Payments to verify</h3>' + orderList(rows)); wireOrders(rows);
   },
   async () => {
     const [c, o] = await Promise.all(['profiles','orders'].map(all));
     view().innerHTML = '<h2>Customers</h2>' + table(['Email','Joined','Order history'], c.map(u => [esc(u.email), new Date(u.created_at).toLocaleDateString(), o.filter(x => x.user_id === u.id).map(x => `#${x.id} ${rs(x.total)} ${esc(x.status)}`).join('<br>')]));
   },
-  () => settingsForm('Settings', [['name','Site name'],['tagline','Banner text'],['primary','Theme color','color'],['bg','Background','color'],['lang','Default language'],['sizes','Default sizes (comma separated)'],['stitch_price','Stitching price','number'],['phone','Phone'],['email','Email'],['wa','WhatsApp (923001234567)']]),
+  () => settingsForm('Settings', [['name','Site name'],['tagline','Banner text'],['primary','Theme color','color'],['bg','Background','color'],['lang','Default language'],['sizes','Default sizes (comma separated)'],['options','Stitching options, e.g. Collar: Round, V-neck; Sleeves: Full, Half'],['stitch_price','Stitching price','number'],['phone','Phone'],['email','Email'],['wa','WhatsApp (923001234567)']]),
   () => {
     view().innerHTML = '<h2>Backup & Reset</h2><button id="json">Export JSON backup</button> <button id="csv">Export orders CSV</button><h3>Reset</h3><button id="rs">Reset theme and language</button> <button id="ro">Delete all orders</button>';
     $('#json').onclick = async () => {
